@@ -1,16 +1,15 @@
 #pragma once
 
-#include <koalabox/core.hpp>
+#include <string>
 
+// TODO: Move to core
 namespace koalabox::globals {
-
     /**
      * @return A handle representing the project DLL. Usually obtained from DllMain.
      */
-    KOALABOX_API(HMODULE) get_self_handle();
+    void* get_self_handle();
 
-    KOALABOX_API(String) get_project_name(bool validate = true);
+    const std::string& get_project_name();
 
-    KOALABOX_API(void) init_globals(HMODULE handle, String name);
-
+    void init_globals(void* handle, const std::string& name);
 }

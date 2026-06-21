@@ -1,15 +1,19 @@
 #pragma once
 
-#include <koalabox/core.hpp>
+#include <nlohmann/json.hpp>
 
 namespace koalabox::http_client {
+    namespace fs = std::filesystem;
 
-    KOALABOX_API(Json) get_json(const String& url);
+    nlohmann::json get_json(const std::string& url);
 
-    KOALABOX_API(Json) post_json(const String& url, Json json);
+    nlohmann::json post_json(
+        const std::string& url,
+        const nlohmann::json& payload,
+        const std::map<std::string, std::string>& headers = {}
+    );
 
-    KOALABOX_API(String) head_etag(const String& url);
+    std::string head_etag(const std::string& url);
 
-    KOALABOX_API(String) download_file(const String& url, const Path& destination);
-
+    std::string download_file(const std::string& url, const fs::path& destination);
 }

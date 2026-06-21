@@ -1,91 +1,101 @@
 #pragma once
 
-#include <koalabox/core.hpp>
+#include <string>
+
+#define KB_HOOK_GET_HOOKED_FN(FUNC) koalabox::hook::get_hooked_function(#FUNC, FUNC)
+#define KB_HOOK_GET_SWAPPED_FN(CLASS, FUNC) koalabox::hook::get_swapped_function(CLASS, #FUNC, FUNC)
+
+#define KB_HOOK_DETOUR_ADDRESS(FUNC, ADDRESS) \
+    koalabox::hook::detour_or_warn(ADDRESS, #FUNC, reinterpret_cast<void*>(FUNC))
+
+#define KB_HOOK_DETOUR_MODULE(FUNC, MODULE) \
+    koalabox::hook::detour_module_or_warn(MODULE, #FUNC, reinterpret_cast<void*>(FUNC))
 
 namespace koalabox::hook {
+    struct virtual_class_t {
+        void** vtable;
+    };
 
-    KOALABOX_API(void) detour_or_throw(
-        uintptr_t address,
-        const String& function_name,
-        uintptr_t callback_function
+    bool is_hooked(const std::string& function_name);
+    bool is_vt_hooked(const void* class_ptr, const std::string& function_name);
+    bool unhook(const std::string& function_name);
+    bool unhook_vt(const void* class_ptr, const std::string& function_name);
+    bool unhook_vt_all(const void* class_ptr);
+
+    void detour_or_throw(
+        const void* address,
+        const std::string& function_name,
+        const void* callback_function
     );
 
-    KOALABOX_API(void) detour_or_throw(
-        const HMODULE& module_handle,
-        const String& function_name,
-        uintptr_t callback_function
+    void detour_module_or_throw(
+        void* module_handle,
+        const std::string& function_name,
+        const void* callback_function
     );
 
-    KOALABOX_API(void) detour_or_warn(
-        uintptr_t address,
-        const String& function_name,
-        uintptr_t callback_function
+    void detour_or_warn(
+        const void* address,
+        const std::string& function_name,
+        const void* callback_function
     );
 
-    KOALABOX_API(void) detour_or_warn(
-        const HMODULE& module_handle,
-        const String& function_name,
-        uintptr_t callback_function
+    void detour_module_or_warn(
+        void* module_handle,
+        const std::string& function_name,
+        const void* callback_function
     );
 
-    KOALABOX_API(void) detour(
-        uintptr_t address,
-        const String& function_name,
-        uintptr_t callback_function
+    void detour(
+        const void* address,
+        const std::string& function_name,
+        const void* callback_function
     );
 
-    KOALABOX_API(void) detour(
-        const HMODULE& module_handle,
-        const String& function_name,
-        uintptr_t callback_function
+    void detour_module(
+        void* module_handle,
+        const std::string& function_name,
+        const void* callback_function
     );
 
-    KOALABOX_API(void) eat_hook_or_throw(
-        const HMODULE& module_handle,
-        const String& function_name,
-        uintptr_t callback_function
+    void swap_virtual_func_or_throw(
+        const void* class_ptr,
+        const std::string& function_name,
+        uint16_t ordinal,
+        const void* callback_function
     );
 
-    KOALABOX_API(void) eat_hook_or_warn(
-        const HMODULE& module_handle,
-        const String& function_name,
-        uintptr_t callback_function
+    void swap_virtual_func(
+        const void* class_ptr,
+        const std::string& function_name,
+        uint16_t ordinal,
+        const void* callback_function
     );
 
-    KOALABOX_API(void) swap_virtual_func_or_throw(
-        const void* instance,
-        const String& function_name,
-        int ordinal,
-        uintptr_t callback_function
-    );
-
-    KOALABOX_API(void) swap_virtual_func(
-        const void* instance,
-        const String& function_name,
-        int ordinal,
-        uintptr_t callback_function
-    );
-
-    KOALABOX_API(uintptr_t) get_original_function(
-        const HMODULE& library,
-        const String& function_name
-    );
-
-    KOALABOX_API(uintptr_t) get_original_hooked_function(const String& function_name);
+    /**
+     * @return address of the function that was hooked.
+     */
+    void* get_hooked_function_address(const std::string& function_name);
 
     template<typename F>
-    KOALABOX_API(F) get_original_function(const HMODULE& library, const String& function_name, F) {
-        return reinterpret_cast<F>(get_original_function(library, function_name));
+    F get_hooked_function(const std::string& function_name, F) {
+        return reinterpret_cast<F>(get_hooked_function_address(function_name));
     }
+
+    /**
+     * @return address of the function that was hooked.
+     */
+    void* get_swapped_function_address(
+        const void* class_ptr,
+        const std::string& function_name
+    );
 
     template<typename F>
-    KOALABOX_API(F)
-    get_original_hooked_function(const String& function_name, F) {
-        return reinterpret_cast<F>(get_original_hooked_function(function_name));
+    F get_swapped_function(const void* class_ptr, const std::string& function_name, F) {
+        return reinterpret_cast<F>(get_swapped_function_address(class_ptr, function_name));
     }
 
-    KOALABOX_API(void) init(bool print_info = false);
+    void init(bool print_info = false);
 
-    KOALABOX_API(bool) is_hook_mode(const HMODULE& self_module, const String& orig_library_name);
-
+    bool is_hook_mode(void* self_module, const std::string& orig_library_name);
 }
